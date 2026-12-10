@@ -1,13 +1,13 @@
 package World;
 
-import Core.Camera;
+import java.io.IOException;
+
+import org.joml.Vector3i;
+
 import Core.Frustum;
 import Entity.Player;
 import Storage.FileCreator;
 import Storage.SaveManager;
-import org.joml.Vector3i;
-
-import java.io.IOException;
 
 public class World {
     private final String name;
@@ -16,8 +16,8 @@ public class World {
     private final SaveManager saveManager;
     private final ChunkLoader chunkLoader;
     private final Player player;
-    private final int INITIAL_RENDER_DISTANCE = 32;
-    private final int RENDER_DISTANCE = 32;
+    private final int INITIAL_RENDER_DISTANCE = 8;
+    private final int RENDER_DISTANCE = 8;
 
     public World(String name, Player player, long seed) {
         this.name = name;

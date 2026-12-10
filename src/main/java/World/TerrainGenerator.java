@@ -1,6 +1,5 @@
 package World;
 
-import org.joml.Random;
 import org.joml.Vector2d;
 import org.joml.Vector3i;
 
@@ -8,9 +7,8 @@ import org.joml.Vector3i;
 public class TerrainGenerator {
     PerlinNoise noise;
     private long seed;
-    private final int MAX_HEIGHT = 256;
+    private final int MAX_HEIGHT = 16;
     private final int MIN_HEIGHT = 10;
-    private final int STONE_THRESHOLD = 65;
 
     public TerrainGenerator(long seed){
         this.seed = seed;
@@ -37,9 +35,7 @@ public class TerrainGenerator {
                 int height = getHeight(noise.getOctaveNoise(new Vector2d(worldX + x, worldZ + z)));
 
                 for (int y = 0; y < height; y++) {
-                    if (y > STONE_THRESHOLD) {
-                        blocks[x][y][z] = (byte) Block.STONE.ordinal();
-                    } else if (y == height - 1) {
+                    if (y == height - 1) {
                         blocks[x][y][z] = (byte) Block.GRASS.ordinal();
                     } else {
                         blocks[x][y][z] = (byte) Block.DIRT.ordinal();

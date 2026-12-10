@@ -1,98 +1,29 @@
 package World;
 
-import Core.Mesh;
-import Core.TextureAtlas;
-import org.joml.Vector2i;
+import java.util.ArrayList;
+
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 
-
-import java.util.ArrayList;
-import java.util.Random;
+import Core.Mesh;
+import Core.TextureAtlas;
+import Core.UvRect;
 
 public class Chunk {
-    private byte[][][] blocks;
+    private final byte[][][] blocks;
     private Mesh ChunkMesh;
-    private Vector3i chunkPosition;
+    private final Vector3i chunkPosition;
     public ChunkManager chunkManager;
 
     public static final int CHUNK_SIZE = 16;
-    public static final int CHUNK_HEIGHT = 256;
+    public static final int CHUNK_HEIGHT = 16;
 
-    private float[][] topTextureMapping;
-    private float[][] bottomTextureMapping;
-    private float[][] sideTextureMapping;
-
-    // Top face (Y = +0.5, normal pointing up +Y)
-    private static final float[][] CUBE_TOP_FACE = {
-            { -0.5f,  0.5f, -0.5f },  // BL
-            { -0.5f,  0.5f,  0.5f },  // TL
-            {  0.5f,  0.5f,  0.5f },  // TR
-            {  0.5f,  0.5f,  0.5f },  // TR
-            {  0.5f,  0.5f, -0.5f },  // BR
-            { -0.5f,  0.5f, -0.5f }   // BL
-    };
-
-    // Bottom face (Y = -0.5, normal pointing down -Y)
-    private static final float[][] CUBE_BOTTOM_FACE = {
-            { -0.5f, -0.5f,  0.5f },  // BL
-            { -0.5f, -0.5f, -0.5f },  // TL
-            {  0.5f, -0.5f, -0.5f },  // TR
-            {  0.5f, -0.5f, -0.5f },  // TR
-            {  0.5f, -0.5f,  0.5f },  // BR
-            { -0.5f, -0.5f,  0.5f }   // BL
-    };
-
-    // North face (X = +0.5, normal pointing in +X direction)
-    private static final float[][] CUBE_NORTH_FACE = {
-            {  0.5f, -0.5f,  0.5f },  // BL
-            {  0.5f, -0.5f, -0.5f },  // BR
-            {  0.5f,  0.5f, -0.5f },  // TR
-            {  0.5f,  0.5f, -0.5f },  // TR
-            {  0.5f,  0.5f,  0.5f },  // TL
-            {  0.5f, -0.5f,  0.5f }   // BL
-    };
-
-    // South face (X = -0.5, normal pointing in -X direction)
-    private static final float[][] CUBE_SOUTH_FACE = {
-            { -0.5f, -0.5f, -0.5f },  // BR
-            { -0.5f, -0.5f,  0.5f },  // BL
-            { -0.5f,  0.5f,  0.5f },  // TL
-            { -0.5f,  0.5f,  0.5f },  // TL
-            { -0.5f,  0.5f, -0.5f },  // TR
-            { -0.5f, -0.5f, -0.5f }   // BR
-    };
-
-    // East face (Z = +0.5, normal pointing in +Z direction)
-    private static final float[][] CUBE_EAST_FACE = {
-            { -0.5f, -0.5f,  0.5f },  // BL
-            {  0.5f, -0.5f,  0.5f },  // BR
-            {  0.5f,  0.5f,  0.5f },  // TR
-            {  0.5f,  0.5f,  0.5f },  // TR
-            { -0.5f,  0.5f,  0.5f },  // TL
-            { -0.5f, -0.5f,  0.5f }   // BL
-    };
-
-    // West face (Z = -0.5, normal pointing in -Z direction)
-    private static final float[][] CUBE_WEST_FACE = {
-            {  0.5f, -0.5f, -0.5f },  // BR
-            { -0.5f, -0.5f, -0.5f },  // BL
-            { -0.5f,  0.5f, -0.5f },  // TL
-            { -0.5f,  0.5f, -0.5f },  // TL
-            {  0.5f,  0.5f, -0.5f },  // TR
-            {  0.5f, -0.5f, -0.5f }   // BR
-    };
     private ArrayList<Float> vertices;
-
 
     public Chunk(Vector3i position, ChunkManager chunkManager, byte[][][] loadedBlocks){
         this.chunkPosition = position;
         this.blocks = loadedBlocks;
         this.chunkManager = chunkManager;
-
-        topTextureMapping = TextureAtlas.topTextureMapping(TextureAtlas.BlockTextures.GRASS);
-        bottomTextureMapping = TextureAtlas.bottomTextureMapping(TextureAtlas.BlockTextures.GRASS);
-        sideTextureMapping = TextureAtlas.sideTextureMapping(TextureAtlas.BlockTextures.GRASS);
     }
 
     public byte getBlock(int x, int y, int z){
@@ -109,27 +40,22 @@ public class Chunk {
         return blocks[x][y][z];
     }
 
-//    private void generateBlocks(){
-//        for(int x = 0; x < CHUNK_SIZE; x++){
-//            for(int z = 0; z < CHUNK_SIZE; z++){
-//                for(int y = 0; y < 2; y++){
-//                    blocks[x][y][z] = 1;
-//                }
-//            }
-//        }
-//    }
-
-
-    private void generateTextureMappingsForBlock(byte blockType) {
-        TextureAtlas.BlockTextures texture = TextureAtlas.BlockTextures.values()[blockType - 1];
-        topTextureMapping = TextureAtlas.topTextureMapping(texture);
-        bottomTextureMapping = TextureAtlas.bottomTextureMapping(texture);
-        sideTextureMapping = TextureAtlas.sideTextureMapping(texture);
+    private static TextureAtlas.BlockTextures textureFor(byte blockType) {
+        return switch (Block.values()[blockType]) {
+            case GRASS -> TextureAtlas.BlockTextures.GRASS;
+            case DIRT  -> TextureAtlas.BlockTextures.DIRT;
+            case STONE -> TextureAtlas.BlockTextures.STONE;
+            case AIR   -> throw new IllegalArgumentException("AIR has no texture");
+    };
     }
 
-
-
-
+    private static int atlasSlotFor(Face face) {
+        return switch (face) {
+            case TOP    -> TextureAtlas.TOP;
+            case BOTTOM -> TextureAtlas.BOTTOM;
+            default     -> TextureAtlas.SIDE;
+        };
+    }
     public void buildMesh(){
 
         if (ChunkMesh != null) {
@@ -146,8 +72,7 @@ public class Chunk {
             for(int y = 0 ; y < CHUNK_HEIGHT; y++){
                 for(int z = 0 ; z < CHUNK_SIZE; z++){
                     if(blocks[x][y][z] != 0){
-                        generateTextureMappingsForBlock(blocks[x][y][z]);
-                        addBlock(new Vector3f(x + worldX,y + worldY, z + worldZ), new Vector3i(x,y,z));
+                        addBlock(new Vector3f(x + worldX,y + worldY, z + worldZ), new Vector3i(x,y,z), blocks[x][y][z]);
                     }
                 }
             }
@@ -162,25 +87,17 @@ public class Chunk {
 
     }
 
-    private boolean isBlockAtWorldPos(int worldX, int worldY, int worldZ) {
+    private boolean isSolid(int worldX, int worldY, int worldZ) {
         if (chunkManager == null) {
             return false;
         }
         return chunkManager.isBlockAt(new Vector3i(worldX, worldY, worldZ));
     }
 
-    private void addFace(float[][] face, float[][] texMapping, float px, float py, float pz) {
-        for (int i = 0; i < 6; i++) {
-            vertices.add(face[i][0] + px);
-            vertices.add(face[i][1] + py);
-            vertices.add(face[i][2] + pz);
-            vertices.add(texMapping[i][0]);
-            vertices.add(texMapping[i][1]);
-        }
-    }
+    private void addBlock(Vector3f position, Vector3i relativeChunkPosition, byte blockType){
 
+        TextureAtlas.BlockTextures texture = textureFor(blockType);
 
-    private void addBlock(Vector3f position, Vector3i relativeChunkPosition){
         int x = relativeChunkPosition.x;
         int y = relativeChunkPosition.y;
         int z = relativeChunkPosition.z;
@@ -188,26 +105,26 @@ public class Chunk {
         int worldX = chunkPosition.x * CHUNK_SIZE + x;
         int worldY = y;
         int worldZ = chunkPosition.z * CHUNK_SIZE + z;
+        
+        for (Face face : Face.values()){
+            if (isSolid(face.dx + worldX, face.dy + worldY, face.dz + worldZ)) 
+                continue;
+           
+            int faceId = TextureAtlas.atlasSlotFor(face);
+            UvRect uvRect = TextureAtlas.textureMapping(texture, faceId);
 
-        boolean hasTop = !isBlockAtWorldPos(worldX, worldY + 1, worldZ);
-        boolean hasBottom = !isBlockAtWorldPos(worldX, worldY - 1, worldZ);
-        boolean hasNorth = !isBlockAtWorldPos(worldX + 1, worldY, worldZ);
-        boolean hasSouth = !isBlockAtWorldPos(worldX - 1, worldY, worldZ);
-        boolean hasEast = !isBlockAtWorldPos(worldX, worldY, worldZ + 1);
-        boolean hasWest = !isBlockAtWorldPos(worldX, worldY, worldZ - 1);
+            for(int quadIndex : Face.QUAD_INDICES){
+                float[] corner = face.corner(quadIndex);
+                float[] cornerUv = Face.CORNER_UVS[quadIndex];
 
-        if (!hasTop && !hasBottom && !hasNorth && !hasSouth && !hasEast && !hasWest) {
-            return;
+                vertices.add(face.corner(quadIndex)[0] + position.x);
+                vertices.add(face.corner(quadIndex)[1] + position.y);
+                vertices.add(face.corner(quadIndex)[2] + position.z);
+                vertices.add(uvRect.getUMin() + cornerUv[0] * (uvRect.getUMax() - uvRect.getUMin()));
+                vertices.add(uvRect.getVMin() + cornerUv[1] * (uvRect.getVMax() - uvRect.getVMin()));
+            }
+
         }
-
-        float px = position.x, py = position.y, pz = position.z;
-
-        if (hasTop) addFace(CUBE_TOP_FACE, topTextureMapping, px, py, pz);
-        if (hasBottom) addFace(CUBE_BOTTOM_FACE, bottomTextureMapping, px, py, pz);
-        if (hasNorth) addFace(CUBE_NORTH_FACE, sideTextureMapping, px, py, pz);
-        if (hasSouth) addFace(CUBE_SOUTH_FACE, sideTextureMapping, px, py, pz);
-        if (hasEast) addFace(CUBE_EAST_FACE, sideTextureMapping, px, py, pz);
-        if (hasWest) addFace(CUBE_WEST_FACE, sideTextureMapping, px, py, pz);
     }
 
     public void setBlock(Vector3i relative_chunk_position, byte block_type){

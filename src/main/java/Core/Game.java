@@ -1,15 +1,17 @@
 package Core;
-import Entity.Player;
-import UI.HudRenderer;
-import World.World;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 import org.lwjgl.glfw.GLFW;
+import static org.lwjgl.glfw.GLFW.glfwGetTime;
+import static org.lwjgl.glfw.GLFW.glfwMakeContextCurrent;
+import static org.lwjgl.glfw.GLFW.glfwPollEvents;
+import static org.lwjgl.glfw.GLFW.glfwSwapBuffers;
+import static org.lwjgl.glfw.GLFW.glfwSwapInterval;
 import org.lwjgl.opengl.GL;
 
-import java.sql.Time;
-
-import static org.lwjgl.glfw.GLFW.*;
+import Entity.Player;
+import UI.HudRenderer;
+import World.World;
 
 
 public class Game {
@@ -49,9 +51,6 @@ public class Game {
         int[] width = new int[1];
         int[] height = new int[1];
         org.lwjgl.glfw.GLFW.glfwGetWindowSize(GLFW.glfwGetCurrentContext(), width, height);
-
-        int printInterval = 60;
-        int frameCount = 0;
 
         while (!window.ShouldClose()) {
             float currentTime = (float) glfwGetTime();
