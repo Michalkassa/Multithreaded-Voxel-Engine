@@ -3,7 +3,7 @@ package Core;
 import World.World;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
-import World.ChunkManager;
+import World.ChunkStackManager;
 
 public class Raycast {
     private final float MAX_DISTANCE = 10f;
@@ -13,10 +13,10 @@ public class Raycast {
     private Vector3f direction;
     private final float magnitude;
 
-    private ChunkManager chunkManager;
+    private ChunkStackManager chunkStackManager;
 
     public Raycast(World world, float magnitude) {
-        this.chunkManager = world.getChunkManager();
+        this.chunkStackManager = world.getChunkStackManager();
         this.magnitude = magnitude;
     }
 
@@ -34,7 +34,7 @@ public class Raycast {
 
         for (float distance = 0.5f; distance < MAX_DISTANCE; distance += STEP) {
             Vector3i blockPos = worldToBlock(current);
-            if (chunkManager.isBlockAt(blockPos)) {
+            if (chunkStackManager.isBlockAt(blockPos)) {
                 return blockPos;
             }
             current.add(step);

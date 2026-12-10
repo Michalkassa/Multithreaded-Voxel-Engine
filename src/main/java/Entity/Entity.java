@@ -2,9 +2,8 @@ package Entity;
 
 import Core.Mesh;
 import Core.Transform;
-import World.Chunk;
 import Core.Game;
-import World.ChunkManager;
+import World.ChunkStackManager;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 
@@ -29,31 +28,26 @@ public abstract class Entity {
     }
 
     // In Entity
-    public void update(float dt, ChunkManager chunkManager) {
+    public void update(float dt, ChunkStackManager chunkStackManager) {
         this.lastDt = dt;
 
-        Vector3i playerChunk = new Vector3i(
-                Math.floorDiv((int) transform.position.x, Chunk.CHUNK_SIZE),
-                0,
-                Math.floorDiv((int) transform.position.z, Chunk.CHUNK_SIZE)
-        );
-        if (chunkManager.getChunk(playerChunk) == null) {
+        if (!chunkStackManager.isLoaded(transform.position)) {
             velocity.set(0, 0, 0);
             return;
         }
 
         applyGravity(dt);
-        applyCollisions(chunkManager);
+        applyCollisions(chunkStackManager);
 
     }
 
-    protected void move(Vector3f velocity, ChunkManager chunkManager) {
+    protected void move(Vector3f velocity, ChunkStackManager chunkStackManager) {
         transform.position.add(velocity);
-        applyCollisions(chunkManager);
+        applyCollisions(chunkStackManager);
     }
 
-    protected void applyCollisions(ChunkManager chunkManager) {
-        if (chunkManager == null) return;
+    protected void applyCollisions(ChunkStackManager chunkStackManager) {
+        if (chunkStackManager == null) return;
         onGround = false;
 
 
@@ -61,7 +55,7 @@ public abstract class Entity {
         transform.position.x += velocity.x * lastDt;
         boundingBox.setPosition(transform.position);
         for (Vector3i block : getOverlappingBlocks()) {
-            if (!chunkManager.isBlockAt(block)) continue;
+            if (!chunkStackManager.isBlockAt(block)) continue;
             AABB blockAABB = AABB.blockAABB(block.x, block.y, block.z);
             if (!boundingBox.intersects(blockAABB)) continue;
             if (velocity.x > 0) transform.position.x = blockAABB.getMin().x - boundingBox.getHalfExtents().x;
@@ -74,7 +68,7 @@ public abstract class Entity {
         transform.position.y += velocity.y * lastDt;
         boundingBox.setPosition(transform.position);
         for (Vector3i block : getOverlappingBlocks()) {
-            if (!chunkManager.isBlockAt(block)) continue;
+            if (!chunkStackManager.isBlockAt(block)) continue;
             AABB blockAABB = AABB.blockAABB(block.x, block.y, block.z);
             if (!boundingBox.intersects(blockAABB)) continue;
             if (velocity.y > 0) transform.position.y = blockAABB.getMin().y - boundingBox.getHalfExtents().y;
@@ -90,7 +84,7 @@ public abstract class Entity {
         transform.position.z += velocity.z * lastDt;
         boundingBox.setPosition(transform.position);
         for (Vector3i block : getOverlappingBlocks()) {
-            if (!chunkManager.isBlockAt(block)) continue;
+            if (!chunkStackManager.isBlockAt(block)) continue;
             AABB blockAABB = AABB.blockAABB(block.x, block.y, block.z);
             if (!boundingBox.intersects(blockAABB)) continue;
             if (velocity.z > 0) transform.position.z = blockAABB.getMin().z - boundingBox.getHalfExtents().z;
@@ -104,7 +98,7 @@ public abstract class Entity {
             int x = (int) Math.floor(transform.position.x + 0.5f);
             int y = (int) Math.floor(transform.position.y - boundingBox.getHalfExtents().y - 0.05f + 0.5f);
             int z = (int) Math.floor(transform.position.z + 0.5f);
-            if (chunkManager.isBlockAt(new Vector3i(x, y, z)))
+            if (chunkStackManager.isBlockAt(new Vector3i(x, y, z)))
                 onGround = true;
         }
     }

@@ -60,7 +60,7 @@ public class Game {
 
             window.update();
             world.update();
-            player.update(deltaTime, world.getChunkManager());
+            player.update(deltaTime, world.getChunkStackManager());
             player.render();
             renderer.update(deltaTime);
             hudRenderer.render(width[0], height[0], deltaTime);

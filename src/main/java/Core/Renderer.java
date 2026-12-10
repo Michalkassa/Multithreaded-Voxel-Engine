@@ -2,7 +2,6 @@ package Core;
 
 import UI.HudRenderer;
 import World.Chunk;
-import World.ChunkManager;
 import World.World;
 import org.joml.Math;
 import org.lwjgl.glfw.GLFW;

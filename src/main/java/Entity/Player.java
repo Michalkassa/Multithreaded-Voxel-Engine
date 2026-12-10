@@ -5,7 +5,7 @@ import Core.Input;
 import Core.Transform;
 import World.Block;
 import World.Chunk;
-import World.ChunkManager;
+import World.ChunkStackManager;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 import org.lwjgl.glfw.GLFW;
@@ -42,9 +42,9 @@ public class Player extends Entity {
     }
 
     @Override
-    public void update(float dt, ChunkManager chunkManager) {
-        handleInput(dt , chunkManager);
-        super.update(dt, chunkManager);
+    public void update(float dt, ChunkStackManager chunkStackManager) {
+        handleInput(dt , chunkStackManager);
+        super.update(dt, chunkStackManager);
         updateCameraPosition();
     }
 
@@ -53,7 +53,7 @@ public class Player extends Entity {
        return;
     }
 
-    public void handleInput(float deltaTime, ChunkManager chunkManager) {
+    public void handleInput(float deltaTime, ChunkStackManager chunkStackManager) {
         // Mouse look
         float deltaX = Input.getMouseDeltaX() * MOUSE_SENSITIVITY;
         float deltaY = Input.getMouseDeltaY() * MOUSE_SENSITIVITY;
@@ -84,7 +84,7 @@ public class Player extends Entity {
         if (Input.isKeyDown(GLFW.GLFW_KEY_ENTER)) {
             Vector3i blockpos = camera.shootRaycast();
             if (blockpos != null) {
-                chunkManager.setBlockAt(blockpos,(byte) Block.AIR.ordinal());
+                chunkStackManager.setBlockAt(blockpos,(byte) Block.AIR.ordinal());
             }
         }
 
