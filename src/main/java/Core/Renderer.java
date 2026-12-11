@@ -1,19 +1,23 @@
 package Core;
 
-import UI.HudRenderer;
-import World.Chunk;
-import World.World;
 import org.joml.Math;
+import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.stb.STBImage;
-import org.lwjgl.system.MemoryStack;
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
+import static org.lwjgl.opengl.GL11.GL_BACK;
+import static org.lwjgl.opengl.GL11.GL_CCW;
+import static org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT;
+import static org.lwjgl.opengl.GL11.GL_CULL_FACE;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_TEST;
+import static org.lwjgl.opengl.GL11.glClear;
+import static org.lwjgl.opengl.GL11.glClearColor;
+import static org.lwjgl.opengl.GL11.glCullFace;
+import static org.lwjgl.opengl.GL11.glEnable;
+import static org.lwjgl.opengl.GL11.glFrontFace;
+import static org.lwjgl.opengl.GL20.glGetUniformLocation;
+import static org.lwjgl.opengl.GL20.glUniformMatrix4fv;
 
-import static org.lwjgl.glfw.GLFW.glfwGetTime;
-import static org.lwjgl.opengl.GL46.*;
-import static org.lwjgl.stb.STBImage.*;
-import org.joml.*;
+import World.World;
 
 public class Renderer {
 
@@ -22,10 +26,11 @@ public class Renderer {
     private Matrix4f model;
     private Matrix4f view;
     private Matrix4f projection;
-    private Camera camera;
+    private final Camera camera;
     private Frustum frustum;
-    private World world;
+    private final World world;
 
+    private static final float MAX_DISTANCE_PLANE = 1024f;
     private int model_transform;
     private int view_transform ;
     private int  projection_transform;
@@ -58,7 +63,7 @@ public class Renderer {
 
         float aspect_ratio = (float) width[0] / height[0];
 
-        projection.perspective((float)Math.toRadians(camera.getFOV()), aspect_ratio, 0.1f, 512f);
+        projection.perspective((float)Math.toRadians(camera.getFOV()), aspect_ratio, 0.01f, MAX_DISTANCE_PLANE);
 
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_CULL_FACE);

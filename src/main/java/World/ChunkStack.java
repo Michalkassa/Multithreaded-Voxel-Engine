@@ -3,6 +3,7 @@ package World;
 import java.util.ArrayList;
 
 import org.joml.Vector2i;
+import org.joml.Vector3i;
 
 import Core.Frustum;
 import Core.Mesh;
@@ -15,9 +16,11 @@ public class ChunkStack {
 
     private final Vector2i position;
     private final Chunk[] chunks = new Chunk[CHUNKS_PER_STACK];
+    private final ChunkStackManager manager;
     private Mesh mesh;
 
-    ChunkStack(Vector2i position) {
+    ChunkStack(Vector2i position, ChunkStackManager manager) {
+        this.manager = manager;
         this.position = position;
         for (int i = 0; i < CHUNKS_PER_STACK; i++) {
             chunks[i] = new Chunk();
@@ -88,10 +91,18 @@ public class ChunkStack {
         }
     }
 
-    // Only looks inside this stack: outside counts as air, so faces on the stack's edges are always drawn.
     private boolean isSolid(int x, int y, int z) {
-        boolean inside = x >= 0 && x < Chunk.CHUNK_SIZE && y >= 0 && y < HEIGHT && z >= 0 && z < Chunk.CHUNK_SIZE;
-        return inside && getBlock(x, y, z) != Block.AIR.ordinal();
+        if (y < 0) return true;          
+        if (y >= HEIGHT) return false;   
+
+        boolean insideThisStack = x >= 0 && x < Chunk.CHUNK_SIZE && z >= 0 && z < Chunk.CHUNK_SIZE;
+        if (insideThisStack) {
+            return getBlock(x, y, z) != Block.AIR.ordinal();
+        }
+
+        int worldX = position.x * Chunk.CHUNK_SIZE + x;
+        int worldZ = position.y * Chunk.CHUNK_SIZE + z;
+        return manager.isBlockAt(new Vector3i(worldX, y, worldZ));
     }
 
     private static TextureAtlas.BlockTextures textureFor(byte block) {

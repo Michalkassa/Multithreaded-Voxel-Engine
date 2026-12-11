@@ -48,7 +48,7 @@ public class ChunkStackManager {
         if (stacks.containsKey(position)) {
             return;
         }
-        ChunkStack stack = new ChunkStack(position);
+        ChunkStack stack = new ChunkStack(position, this);
         for (int x = 0; x < Chunk.CHUNK_SIZE; x++) {
             for (int z = 0; z < Chunk.CHUNK_SIZE; z++) {
                 int height = terrainGenerator.getHeight(position.x * Chunk.CHUNK_SIZE + x, position.y * Chunk.CHUNK_SIZE + z);
